@@ -1,0 +1,12 @@
+{
+    "admin": {
+        "full_name": "Admin",
+        "email": "charlieser00@gmail.com",
+        "password": "scrypt:32768:8:1$8K2nvmz1Z9mlMDiB$21cf5ef2f01865865695e88e869353822a6fa0cd0693a558c3a60cc8e77df70c16640609b540f4f24ef6e6fcc65dfee0ef090dec157a726e95d6a6047b6edcf5"
+    },
+    "alvin": {
+        "full_name": "Alvin K Robins",
+        "email": "alvinkrobins0@gmail.com",
+        "password": "scrypt:32768:8:1$zGqjZG8huHDAtIwF$40be3f0994c4a61befeb80c302b6222ca2746bd2e12aff758a15af7923419eec146a61188a5752985b0ddadca8b62892323544c07fd0d07232f8440d178dded3"
+    }
+}

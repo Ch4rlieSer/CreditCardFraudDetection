@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Fraud Detection System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* Make the delete account and change password modals a bit bigger */
+    .delete-confirm-content {
+      max-width: 550px !important;
+      padding: 40px !important;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="background-animation"></div>
+  
+  <div class="container">
+    <!-- Header Section -->
+    <header class="header">
+      <div class="header-content">
+        <div class="welcome-section">
+          <p class="welcome-message">Welcome, <span class="username">{{ full_name if full_name != 'Not provided' else username }}</span>!</p>
+          <div class="header-buttons">
+            {% if username == 'admin' %}
+            <a href="{{ url_for('admin') }}" class="account-btn" style="text-decoration: none; background: rgba(128, 215, 0, 0.2); color: #80d700; border-color: rgba(128, 215, 0, 0.5);">Admin Panel</a>
+            {% endif %}
+            <button id="helpBtn" class="account-btn">❓ Help</button>
+            <button id="accountBtn" class="account-btn">Account Info</button>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+          </div>
+        </div>
+        <h1 class="title">AI Credit Card Fraud Detection System</h1>
+        <p class="subtitle">Advanced Real-time Transaction Analysis</p>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Account Info Section -->
+      <div id="accountInfo" class="account-info-container hidden">
+        <div class="account-info-card">
+          <button id="closeAccountBtn" class="close-btn">&times;</button>
+          <h2>Account Information</h2>
+          <div class="account-details">
+            <div class="detail-row">
+              <label>Username:</label>
+              <span class="detail-value">{{ username }}</span>
+            </div>
+            <div class="detail-row">
+              <label>Full Name:</label>
+              <span class="detail-value">{{ full_name }}</span>
+            </div>
+            <div class="detail-row">
+              <label>Email:</label>
+              <span class="detail-value">{{ email }}</span>
+            </div>
+          </div>
+          
+          <div class="account-actions">
+            <button type="button" id="openChangePasswordBtn" class="change-password-btn">Change Password</button>
+            <button type="button" id="deleteAccountBtn" class="delete-account-btn">Delete Account</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Change Password Modal -->
+      <div id="changePasswordModal" class="delete-confirm-modal hidden">
+        <div class="delete-confirm-content change-password-content">
+          <h3>Change Password</h3>
+          <div class="password-input-container">
+            <input type="password" id="oldPasswordInput" placeholder="Current Password" class="password-input">
+          </div>
+          <div class="password-input-container">
+            <input type="password" id="newPasswordInput" placeholder="New Password" class="password-input">
+          </div>
+          <div class="password-input-container">
+            <input type="password" id="confirmNewPasswordInput" placeholder="Confirm New Password" class="password-input">
+          </div>
+          <div class="delete-confirm-buttons">
+            <button type="button" id="changePasswordBtn" class="confirm-btn update-btn">Update Password</button>
+            <button type="button" id="cancelChangePasswordBtn" class="cancel-btn">Cancel</button>
+          </div>
+          <p id="changePasswordMsg" class="error-message" style="display: none;"></p>
+        </div>
+      </div>
+
+      <!-- Delete Account Confirmation Modal -->
+      <div id="deleteConfirmModal" class="delete-confirm-modal hidden">
+        <div class="delete-confirm-content">
+          <h3>Confirm Account Deletion</h3>
+          <p>{{ username }}, are you sure you want to delete the account?</p>
+          <div class="password-input-container">
+            <input type="password" id="deletePasswordInput" placeholder="Enter your password" class="password-input">
+            <button type="button" id="deletePasswordToggleBtn" class="password-toggle-icon">👁️</button>
+          </div>
+          <div class="delete-confirm-buttons">
+            <button type="button" id="confirmDeleteBtn" class="confirm-btn">Delete Account</button>
+            <button type="button" id="cancelDeleteBtn" class="cancel-btn">Cancel</button>
+          </div>
+          <p id="deleteErrorMsg" class="error-message" style="display: none;"></p>
+        </div>
+      </div>
+
+      <!-- Fraud Detection Section -->
+      <div id="fraudDetectionSection" class="fraud-section">
+        <div class="info-card">
+          <h2>Transaction Analysis</h2>
+          <p>Enter transaction details and our AI model will analyze them to detect potential fraud</p>
+        </div>
+
+        <!-- Sample Transactions -->
+        <div class="samples-section">
+          <button type="button" id="testSamplesBtn" class="test-samples-btn">Test with Sample Transactions</button>
+        </div>
+
+        <!-- Sample Transactions Modal -->
+        <div id="samplesModal" class="samples-modal hidden">
+          <div class="samples-modal-content">
+            <button id="closeSamplesModal" class="samples-close-btn">&times;</button>
+            <h3 class="samples-modal-title">Test with Sample Transactions</h3>
+            <p class="samples-modal-description">Choose a sample transaction to test the fraud detection system:</p>
+            <div class="samples-modal-buttons">
+              <button type="button" class="sample-btn safe" id="loadSafeSample">✅ Load Safe Transaction</button>
+              <button type="button" class="sample-btn fraud" id="loadFraudSample">⚠️ Load Fraudulent Transaction</button>
+            </div>
+          </div>
+        </div>
+
+      <!-- Form Section -->
+      <div class="form-container">
+        <form id="form" class="prediction-form">
+          <fieldset class="form-section">
+            <legend>Basic Information</legend>
+            <div class="input-group">
+              <label for="time">Transaction Time</label>
+              <input id="time" name="time" type="number" placeholder="Enter time (0-86400)" step="0.01" required>
+            </div>
+            <div class="input-group">
+              <label for="amount">Transaction Amount ($)</label>
+              <input id="amount" name="amount" type="number" placeholder="Enter amount" step="0.01" required>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>Transaction Pattern Score</legend>
+            <div class="note">Enter a composite score representing the transaction pattern (-10 to +10)</div>
+            <div class="input-group">
+              <label for="pcaComposite">PCA Composite Score</label>
+              <input id="pcaComposite" name="pcaComposite" type="number" placeholder="Enter score (-10 to +10)" step="0.1" min="-10" max="10" required>
+            </div>
+          </fieldset>
+
+          <button type="submit" class="submit-btn">
+            <span class="btn-text">Analyze Transaction</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Result Section -->
+      <div id="result" class="result-container hidden">
+        <div class="result-content">
+          <div id="resultIcon" class="result-icon"></div>
+          <div id="resultMessage" class="result-message"></div>
+          <div id="resultDetails" class="result-details"></div>
+          <button id="newAnalysisBtn" class="secondary-btn">Analyze Another Transaction</button>
+        </div>
+      </div>
+
+      <!-- Loading Spinner -->
+      <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>Analyzing transaction...</p>
+      </div>
+      </div>
+    </main>
+
+    <!-- Report Issue Modal -->
+    <div id="reportIssueModal" class="samples-modal hidden">
+      <div class="samples-modal-content">
+        <button id="closeReportBtn" class="samples-close-btn">&times;</button>
+        <h2 class="samples-modal-title">Report an Issue</h2>
+        <p class="samples-modal-description">Found a bug or need help? Send us a message.</p>
+        
+        <div class="input-group">
+          <label for="reportSubject">Subject</label>
+          <input type="text" id="reportSubject" placeholder="Brief description of the issue" class="password-input">
+        </div>
+        
+        <div class="input-group" style="margin-top: 15px;">
+          <label for="reportDescription">Description</label>
+          <textarea id="reportDescription" rows="5" placeholder="Detailed explanation..." class="password-input" style="resize: vertical; font-family: inherit; font-size: 1.05em;"></textarea>
+        </div>
+        
+        <div id="reportMsg" class="error-message" style="display: none; text-align: center;"></div>
+        
+        <div class="delete-confirm-buttons">
+          <button id="cancelReportBtn" class="cancel-btn">Cancel</button>
+          <button id="submitReportBtn" class="confirm-btn" style="background: rgba(128, 215, 0, 0.2); color: #80d700; border-color: rgba(128, 215, 0, 0.5);">Submit Report</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Powered by Machine Learning | Credit Card Fraud Detection AI v1.0
+      </p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

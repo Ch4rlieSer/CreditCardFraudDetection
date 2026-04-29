@@ -1,0 +1,8 @@
+# Large datasets
+creditcard.csv
+
+# Environments and Secrets
+.venv/
+venv/
+__pycache__/
+.env

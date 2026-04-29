@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - AI Fraud Detection System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .register-container {
+      max-width: 420px;
+      width: 100%;
+      margin: 20px;
+      padding: 45px;
+      background: #1a1a1a;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .register-title {
+      text-align: center;
+      color: #FFD700;
+      margin-bottom: 35px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+
+    .register-title::after {
+      content: '';
+      display: block;
+      margin-top: 15px;
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #FFD700, transparent);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .register-form .input-group {
+      margin-bottom: 22px;
+    }
+
+    .register-form label {
+      display: block;
+      margin-bottom: 8px;
+      color: #FFD700;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .register-form input[type="text"],
+    .register-form input[type="password"],
+    .register-form input[type="email"] {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffffff;
+      box-sizing: border-box;
+    }
+
+    .register-form input[type="text"]::placeholder,
+    .register-form input[type="password"]::placeholder,
+    .register-form input[type="email"]::placeholder {
+      color: #888888;
+    }
+
+    .register-form input[type="text"]:focus,
+    .register-form input[type="password"]:focus,
+    .register-form input[type="email"]:focus {
+      outline: none;
+      border-color: #FFD700;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+    }
+
+    .register-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+      color: #000000;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 12px;
+      letter-spacing: 0.8px;
+    }
+
+    .register-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .register-btn:active {
+      transform: translateY(0);
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .login-link a {
+      color: #FFD700;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .login-link a:hover {
+      color: #FFA500;
+      text-decoration: underline;
+    }
+
+    .error-message {
+      color: #ff6b6b;
+      text-align: center;
+      margin-top: 18px;
+      font-weight: 600;
+      padding: 14px;
+      background: rgba(255, 107, 107, 0.1);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      font-size: 13px;
+    }
+
+    .success-message {
+      color: #FFD700;
+      text-align: center;
+      margin-top: 18px;
+      font-weight: 600;
+      padding: 14px;
+      background: rgba(212, 175, 55, 0.1);
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      font-size: 13px;
+    }
+
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrapper input {
+      width: 100%;
+      padding-right: 40px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #FFD700;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.3s ease;
+    }
+
+    .toggle-password:hover {
+      color: #FFA500;
+    }
+  </style>
+</head>
+<body>
+  <div class="register-container">
+    <h1 class="register-title">REGISTER</h1>
+    <form class="register-form" method="POST" action="/register" autocomplete="off">
+      <div class="input-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required pattern="[a-z0-9]+" title="Only lowercase letters and numbers are allowed" oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9]/g, '')" placeholder="Choose a username" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" required placeholder="Enter your full name" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required placeholder="Enter your email" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="password" name="password" required placeholder="Create a password" minlength="6" autocomplete="new-password">
+          <button type="button" class="toggle-password">👁️</button>
+        </div>
+      </div>
+      <div class="input-group">
+        <label for="confirm_password">Confirm Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="confirm_password" name="confirm_password" required placeholder="Confirm your password" autocomplete="new-password">
+          <button type="button" class="toggle-password">👁️</button>
+        </div>
+      </div>
+      <button type="submit" class="register-btn">Register</button>
+    </form>
+    <div class="login-link">
+      <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+    </div>
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+    {% if success %}
+    <div class="success-message">{{ success }}</div>
+    {% endif %}
+  </div>
+
+  <script src="{{ url_for('static', filename='auth.js') }}"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

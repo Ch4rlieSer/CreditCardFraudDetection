@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - AI Fraud Detection System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .admin-container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .report-card {
+      background: rgba(26, 26, 26, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      animation: fadeScaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      padding-bottom: 12px;
+      margin-bottom: 15px;
+    }
+    .report-title {
+      color: #FFD700;
+      font-size: 1.3em;
+      font-weight: 600;
+    }
+    .report-meta {
+      color: #888888;
+      font-size: 0.9em;
+    }
+    .report-body {
+      color: #e0e0e0;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+    .report-user {
+      color: #FFA500;
+      font-weight: 500;
+      font-size: 1.05em;
+    }
+    .empty-state {
+      text-align: center;
+      color: #888888;
+      padding: 50px;
+      background: rgba(26, 26, 26, 0.5);
+      border-radius: 12px;
+      border: 1px dashed rgba(212, 175, 55, 0.2);
+    }
+    /* Search Input Styles */
+    .search-input {
+      width: 100%;
+      max-width: 500px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      background: rgba(0, 0, 0, 0.5);
+      color: #fff;
+      font-size: 1.05em;
+      outline: none;
+      transition: all 0.3s;
+    }
+    .search-input:focus {
+      border-color: #FFD700;
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+    }
+    /* New UI Controls */
+    .admin-tabs { display: flex; gap: 15px; margin-bottom: 30px; justify-content: center; }
+    .admin-tab { padding: 12px 25px; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3); color: #FFD700; border-radius: 8px; cursor: pointer; font-size: 1.1em; font-weight: 600; transition: all 0.3s; }
+    .admin-tab.active, .admin-tab:hover { background: rgba(255,215,0,0.3); box-shadow: 0 0 15px rgba(255,215,0,0.4); }
+    
+    .sub-tabs { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; }
+    .sub-tab { padding: 8px 16px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #ccc; border-radius: 5px; cursor: pointer; transition: all 0.3s; font-weight: bold; }
+    .sub-tab.active, .sub-tab:hover { border-color: #FFD700; color: #FFD700; background: rgba(255,215,0,0.1); }
+    
+    .action-btn { padding: 8px 15px; border-radius: 5px; border: none; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+    .btn-view { background: rgba(255,215,0,0.2); color: #FFD700; border: 1px solid rgba(255,215,0,0.5); }
+    .btn-view:hover { background: rgba(255,215,0,0.4); }
+    .btn-solve { background: rgba(128,215,0,0.2); color: #80d700; border: 1px solid rgba(128,215,0,0.5); }
+    .btn-solve:hover { background: rgba(128,215,0,0.4); }
+    .btn-delete { background: rgba(220,53,69,0.2); color: #ff6b6b; border: 1px solid rgba(220,53,69,0.5); }
+    .btn-delete:hover { background: rgba(220,53,69,0.4); }
+    
+    .report-actions { display: flex; gap: 10px; margin-top: 15px; border-top: 1px solid rgba(255,215,0,0.2); padding-top: 15px; }
+    
+    /* Modal Styles */
+    .admin-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+    .admin-modal-content { background: #1a1a1a; border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 30px; width: 90%; max-width: 600px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); position: relative; animation: fadeScaleIn 0.3s ease; }
+    .close-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; color: #FFD700; font-size: 1.8em; cursor: pointer; transition: color 0.3s; line-height: 1; }
+    .close-modal:hover { color: #ff6b6b; transform: scale(1.1); }
+    
+  </style>
+</head>
+<body>
+  <div class="background-animation"></div>
+  
+  <div class="admin-container">
+    <header class="header" style="margin-bottom: 40px; padding: 0;">
+      <div class="header-content">
+        <div class="welcome-section">
+          <p class="welcome-message">Admin Dashboard</p>
+          <div class="header-buttons">
+            <a href="{{ url_for('home') }}" class="account-btn" style="text-decoration: none;">&larr; Back to Home</a>
+          </div>
+        </div>
+        <h1 class="title" style="font-size: 2.5em;">Admin Control Panel</h1>
+      </div>
+    </header>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchMainTab('reports', this)">Help Reports</button>
+      <button class="admin-tab" onclick="switchMainTab('users', this)">Registered Users</button>
+    </div>
+
+    <section id="reportsContainer">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchReportTab('unsolved', this)">Unsolved</button>
+        <button class="sub-tab" onclick="switchReportTab('solved', this)">Solved</button>
+      </div>
+
+      <div id="unsolvedContainer">
+      {% if unsolved_reports %}
+        {% for report in unsolved_reports %}
+        <div class="report-card">
+          <div class="report-header" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+            <div class="report-title">#{{ report.id }} - {{ report.subject | e }}</div>
+            <div class="report-meta">{{ report.timestamp }}</div>
+          </div>
+          <div class="report-actions">
+            <button class="action-btn btn-view" 
+                    data-title="#{{ report.id }} - {{ report.subject | e }}"
+                    data-body="{{ report.description | e }}"
+                    data-meta="{{ report.timestamp | e }}"
+                    data-user="From: {{ report.username | e }} ({{ report.email | e }})"
+                    onclick="viewReport(this)">View Details</button>
+            <button class="action-btn btn-solve" onclick="markAsSolved('{{ report.id }}')">Mark as Solved</button>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <h2 style="color: #FFD700; margin-bottom: 10px;">No unsolved reports</h2>
+          <p>All caught up! New user reports will appear here.</p>
+        </div>
+      {% endif %}
+      </div>
+
+      <div id="solvedContainer" style="display: none;">
+      {% if solved_reports %}
+        {% for report in solved_reports %}
+        <div class="report-card" style="border-color: rgba(128, 215, 0, 0.3);">
+          <div class="report-header" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+            <div class="report-title" style="color: #80d700;">#{{ report.id }} - {{ report.subject | e }}</div>
+            <div class="report-meta">{{ report.timestamp }}</div>
+          </div>
+          <div class="report-actions">
+            <button class="action-btn btn-view" 
+                    data-title="#{{ report.id }} - {{ report.subject | e }}"
+                    data-body="{{ report.description | e }}"
+                    data-meta="{{ report.timestamp | e }}"
+                    data-user="From: {{ report.username | e }} ({{ report.email | e }})"
+                    onclick="viewReport(this)">View Details</button>
+            <button class="action-btn btn-delete" onclick="deleteReport('{{ report.id }}')">Delete</button>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <h2 style="color: #888888; margin-bottom: 10px;">No solved reports</h2>
+        </div>
+      {% endif %}
+      </div>
+    </section>
+
+    <section id="usersContainer" style="display: none;">
+      <div style="display: flex; justify-content: center; margin-bottom: 25px;">
+        <input type="text" id="userSearchInput" class="search-input" placeholder="🔍 Search by name, username, or email...">
+      </div>
+
+      {% if users %}
+        {% for user in users %}
+        <div class="report-card">
+          <div class="report-header" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+            <div>
+              <div class="report-title">{{ user.full_name | e }}</div>
+              <div class="report-user" style="font-size: 1em; margin-top: 5px;">@{{ user.username | e }} | 📧 {{ user.email | e }}</div>
+            </div>
+            <div>
+              {% if user.username != 'admin' %}
+              <button class="action-btn btn-delete" onclick="deleteUser('{{ user.username | e }}')">Delete User</button>
+              {% else %}
+              <span style="color: #FFD700; font-weight: bold; border: 1px solid #FFD700; padding: 5px 10px; border-radius: 5px; font-size: 0.9em; text-transform: uppercase;">Admin</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <h2 style="color: #FFD700; margin-bottom: 10px;">No registered users found</h2>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Details Modal -->
+  <div id="reportDetailsModal" class="admin-modal">
+    <div class="admin-modal-content">
+      <button class="close-modal" onclick="closeModal('reportDetailsModal')">&times;</button>
+      <h2 id="modalTitle" style="color: #FFD700; margin-bottom: 10px; font-size: 1.5em;"></h2>
+      <div style="color: #888; font-size: 0.9em; margin-bottom: 20px; border-bottom: 1px solid rgba(255,215,0,0.2); padding-bottom: 15px;">
+        <span id="modalMeta"></span> | <span id="modalUser" style="color: #FFA500;"></span>
+      </div>
+      <div id="modalBody" class="report-body" style="margin-top: 0; font-size: 1.1em;"></div>
+    </div>
+  </div>
+
+  <script>
+    function switchMainTab(tab, element) {
+      document.querySelectorAll('.admin-tab').forEach(btn => btn.classList.remove('active'));
+      element.classList.add('active');
+      document.getElementById('reportsContainer').style.display = tab === 'reports' ? 'block' : 'none';
+      document.getElementById('usersContainer').style.display = tab === 'users' ? 'block' : 'none';
+    }
+
+    function switchReportTab(status, element) {
+      document.querySelectorAll('.sub-tab').forEach(btn => btn.classList.remove('active'));
+      element.classList.add('active');
+      document.getElementById('unsolvedContainer').style.display = status === 'unsolved' ? 'block' : 'none';
+      document.getElementById('solvedContainer').style.display = status === 'solved' ? 'block' : 'none';
+    }
+
+    function viewReport(btn) {
+      document.getElementById('modalTitle').textContent = btn.dataset.title;
+      document.getElementById('modalBody').textContent = btn.dataset.body;
+      document.getElementById('modalMeta').textContent = btn.dataset.meta;
+      document.getElementById('modalUser').textContent = btn.dataset.user;
+      document.getElementById('reportDetailsModal').style.display = 'flex';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('reportDetailsModal');
+      if (event.target === modal) {
+        closeModal('reportDetailsModal');
+      }
+    };
+
+    async function markAsSolved(id) {
+      if(!confirm('Mark this report as solved?')) return;
+      try {
+        const res = await fetch(`/admin/mark_solved/${id}`, { method: 'POST' });
+        if(res.ok) location.reload();
+        else alert('Error updating report status.');
+      } catch(e) {
+        alert('Error: ' + e.message);
+      }
+    }
+
+    async function deleteReport(id) {
+      if(!confirm('Are you sure you want to permanently delete this report?')) return;
+      try {
+        const res = await fetch(`/admin/delete_report/${id}`, { method: 'POST' });
+        if(res.ok) location.reload();
+        else alert('Error deleting report.');
+      } catch(e) {
+        alert('Error: ' + e.message);
+      }
+    }
+
+    async function deleteUser(username) {
+      if(!confirm(`Are you sure you want to delete the user account for @${username}? This action cannot be undone.`)) return;
+      try {
+        const res = await fetch(`/admin/delete_user/${encodeURIComponent(username)}`, { method: 'POST' });
+        if(res.ok) {
+          location.reload();
+        } else {
+          const data = await res.json();
+          alert(data.error || 'Failed to delete user');
+        }
+      } catch(e) {
+        alert('Error: ' + e.message);
+      }
+    }
+
+    // User Search Functionality
+    const userSearchInput = document.getElementById('userSearchInput');
+    if (userSearchInput) {
+      userSearchInput.addEventListener('input', function() {
+        const filter = this.value.toLowerCase();
+        const userCards = document.querySelectorAll('#usersContainer .report-card');
+        
+        userCards.forEach(card => {
+          const text = card.textContent.toLowerCase();
+          card.style.display = text.includes(filter) ? 'block' : 'none';
+        });
+      });
+    }
+  </script>
+</body>
+</html>
